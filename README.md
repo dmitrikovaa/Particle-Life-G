@@ -139,3 +139,15 @@ Für die Zusammenarbeit verwenden wir:
 **Teamgröße:** 4 Studierende
 
 **Teammitglieder:** Melekoooo, Zaraaa, Annaa, Monaaaa
+
+---
+## Randbehandlung
+
+Wir verwenden periodische Grenzen (Wrap-around).
+Ein Partikel, das rechts aus der Welt läuft, erscheint links wieder. 
+Oben und unten gilt dasselbe.
+
+Nach jedem Schritt liegen alle Positionen in `[0, world_size)`. 
+Umgesetzt ist das in `wrap_positions()` in `src/particle_life_g/boundary.py`.
+
+Wir haben uns gegen reflektierende Grenzen entschieden. Bei Wrap-around sammeln sich Partikel nicht künstlich an den Rändern.
