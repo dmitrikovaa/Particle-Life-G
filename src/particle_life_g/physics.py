@@ -16,20 +16,25 @@ def distance_pairs(
 
     Returns:
         dx, dy, dist – jeweils Form (N, N).
-        ``dx[i, j]``, ``dy[i, j]``: Vektor von Partikel i zu Partikel j.
-        ``dist[i, j]``: Länge dieses Vektors.
-        Auf der Diagonale (Partikel mit sich selbst) ist ``dist`` unendlich,
+        "dx[i, j]", "dy[i, j]": Vektor von Partikel i zu Partikel j.
+        "dist[i, j]": Länge dieses Vektors.
+        Auf der Diagonale (Partikel mit sich selbst) ist "dist" unendlich,
         damit ein Partikel keine Kraft auf sich selbst ausübt.
     """
-    # Differenz jedes Partikels zu jedem anderen: Zeile i, Spalte j = Partikel j - Partikel i
+    #differenz jedes Partikels zu jedem anderen: Zeile i, Spalte j = Partikel j - Partikel i
+    #differenzvektoren für alle Paare auf einmal
+
+    #x[:, None] fügt eine zweite Achse hinten an (N,1)-> Spalte. x[None, :] - vorne (1,N) -> Zeile
     dx = x[None, :] - x[:, None]
     dy = y[None, :] - y[:, None]
 
     # Wrap-around: ist der Weg länger als die halbe Welt, ist der Weg über den Rand kürzer
-    dx = dx - world_size * np.round(dx / world_size)
+    dx = dx - world_size * np.round(dx / world_size) #dx / world_size liegt zwischen -1 und 1 (alle Positionen sind in der Welt)
     dy = dy - world_size * np.round(dy / world_size)
 
+    #Länge der Vektoren = Abstand (Satz des Pythagoras)
     dist = np.sqrt(dx**2 + dy**2)
-    np.fill_diagonal(dist, np.inf)  # kein Paar mit sich selbst
-
-    return dx, dy, dist
+    np.fill_diagonal(dist, np.inf)  #kein Paar mit sich selbst, Abstand auf unendlich setzen
+                                    #-> die Kraftfunktion gibt dort automatisch 0 zurück
+    
+    return dx, dy, dist # dx, dy = Richtung von i nach j (mit Wrap-around), dist = Länge davon
