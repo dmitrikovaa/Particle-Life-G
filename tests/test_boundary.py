@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from particle_life_g.boundary import wrap_positions
+from src.particle_life_g.boundary import wrap_positions
 
 
 def test_right_edge_wraps_to_left():
