@@ -1,0 +1,35 @@
+# Abstände und Kräfte zwischen Partikeln.
+
+import numpy as np
+
+
+def distance_pairs(
+    x: np.ndarray, y: np.ndarray, world_size: float
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Berechnet Richtung und Abstand für jedes Paar von Partikeln.
+    Es zählt immer der kürzere Weg, auch wenn er über den Rand geht.
+
+    Arguments:
+        x: x-Positionen aller Partikel, Länge N.
+        y: y-Positionen aller Partikel, Länge N.
+        world_size: Seitenlänge der quadratischen Welt.
+
+    Returns:
+        dx, dy, dist – jeweils Form (N, N).
+        ``dx[i, j]``, ``dy[i, j]``: Vektor von Partikel i zu Partikel j.
+        ``dist[i, j]``: Länge dieses Vektors.
+        Auf der Diagonale (Partikel mit sich selbst) ist ``dist`` unendlich,
+        damit ein Partikel keine Kraft auf sich selbst ausübt.
+    """
+    # Differenz jedes Partikels zu jedem anderen: Zeile i, Spalte j = Partikel j - Partikel i
+    dx = x[None, :] - x[:, None]
+    dy = y[None, :] - y[:, None]
+
+    # Wrap-around: ist der Weg länger als die halbe Welt, ist der Weg über den Rand kürzer
+    dx = dx - world_size * np.round(dx / world_size)
+    dy = dy - world_size * np.round(dy / world_size)
+
+    dist = np.sqrt(dx**2 + dy**2)
+    np.fill_diagonal(dist, np.inf)  # kein Paar mit sich selbst
+
+    return dx, dy, dist
