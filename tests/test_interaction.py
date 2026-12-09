@@ -25,8 +25,8 @@ def test_random_values_between_minus_one_and_one():
 
 
 def test_same_seed_gives_same_matrix():
-    a = random_interaction_matrix(4, seed=42)
-    b = random_interaction_matrix(4, seed=42)
+    a = random_interaction_matrix(4, seed=56)
+    b = random_interaction_matrix(4, seed=56)
     assert np.array_equal(a.values, b.values)
 
 
