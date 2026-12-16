@@ -29,7 +29,6 @@ class Particles:
         if world_size <= 0:
             raise ValueError("world_size muss größer als 0 sein")
 
-
         # zufällige positionen, gleichmäßig verteilt zwischen 0 und world_size
         # size=n_particles heißt ein Wert pro partikel
 
@@ -46,5 +45,3 @@ class Particles:
         # die obere grenze (n_types) ist bei rng.integers ausgeschlossen.
 
         self.types = rng.integers(0, n_types, size=n_particles)
-
-        

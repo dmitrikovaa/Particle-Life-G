@@ -32,3 +32,6 @@ extend-select = [
     "UP",  # modern Python syntax
     "E"
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
