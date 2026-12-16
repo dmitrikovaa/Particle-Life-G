@@ -1,11 +1,10 @@
 ## ISSUE 09
 
 import numpy as np
-from types import SimpleNamespace
-
-from .config import SimulationConfig
-from .interaction import InteractionMatrix, random_interaction_matrix
-from .physics import distance_pairs
+from types import SimpleNamespaceu
+from config import SimulationConfig
+from interaction import InteractionMatrix, random_interaction_matrix
+from physics import distance_pairs
 
 
 class Simulation:
@@ -85,9 +84,11 @@ class Simulation:
         # Kräfte force in x- y-Richtung berechnen & aufsummieren
         force_x = np.sum(strength * dx / np.maximum(dist, 1e-10), axis=1)
         force_y = np.sum(strength * dy / np.maximum(dist, 1e-10), axis=1)
-        # strength * dx / dist: Berechnet den horizontalen Kraftanteil zwischen zwei Partikeln
+        # strength * dx / dist: Berechnet den horizontalen 
+        # Kraftanteil zwischen zwei Partikeln
         # teilen Richtungswerte durch die Länge des Vektors & erhalten Einheitsvektor
-        # np.sum(..., axis=1): Addiert alle horizontalen/vertikal Kräfte, die auf dasselbe Partikel wirken
+        # np.sum(..., axis=1): Addiert alle horizontalen/vertikal Kräfte, 
+        # die auf dasselbe Partikel wirken
         # np-maximum(dist, 1e-10) verhindert Division durch Null 
                 #   also dass der Abstand nie kleiner als 1e-10 ist.
 
