@@ -4,9 +4,9 @@
 from types import SimpleNamespace
 
 import numpy as np
-from config import SimulationConfig
-from interaction import InteractionMatrix, random_interaction_matrix
-from physics import distance_pairs
+from particle_life_g.config import SimulationConfig
+from particle_life_g.interaction import InteractionMatrix, random_interaction_matrix
+from particle_life_g.physics import distance_pairs
 
 
 class Simulation:
