@@ -1,31 +1,32 @@
-
 from dataclasses import dataclass
+
 import numpy as np
 from numpy.typing import NDArray
 
-@dataclass      # spezielle Python-Klasse zum Speichern von Daten
+
+@dataclass  # spezielle Python-Klasse zum Speichern von Daten
 class SimulationConfig:
     """
     Zentrale Konfiguration der Particle-Life-Simulation.
     Speichert alle wichtigen Simulationsparameter an einer Stelle.
     """
 
-    n_particles: int         # Wie viele Partikel sollen simuliert werden?
-    n_types: int = 4        # Wie viele verschiedene Partikeltypen gibt es?
-                            # Also 4  in unserem Fall
-    seed: int | None = None     # Zufalls-Seed
+    n_particles: int  # Wie viele Partikel sollen simuliert werden?
+    n_types: int = 4  # Wie viele verschiedene Partikeltypen gibt es?
+    # Also 4  in unserem Fall
+    seed: int | None = None  # Zufalls-Seed
 
     interaction_matrix: NDArray[np.float64] | None = None
     # wir haben 4x4 Matrix für die Interaktion der Partikeltypen
     # None bedeutet, dass noch keine Matrix übergeben wurde
 
-    r_max: float = 50.0             # maximale Interaktionsreichweite,
-                                    # also max Entfernung, bis zu der Partikel
-                                    # miteinander interagieren
-    friction: float = 0.1           # Dämpfung der Geschwindigkeit
-    dt: float = 0.01                # Größe des Zeitschritts für die Berechnung
-    noise: float = 0.0              # zufällige Bewegung (stärke)
-    world_size: float = 1000.0      # Größe der Simulationswelt (quadratische Welt)
+    r_max: float = 50.0  # maximale Interaktionsreichweite,
+    # also max Entfernung, bis zu der Partikel
+    # miteinander interagieren
+    friction: float = 0.1  # Dämpfung der Geschwindigkeit
+    dt: float = 0.01  # Größe des Zeitschritts für die Berechnung
+    noise: float = 0.0  # zufällige Bewegung (stärke)
+    world_size: float = 1000.0  # Größe der Simulationswelt (quadratische Welt)
 
     def __post_init__(self) -> None:
         """Überprüft, ob alle Konfigurationswerte gültig sind."""
@@ -67,7 +68,5 @@ class SimulationConfig:
             # Die Matrix muss so viele Zeilen und Spalten wie Partikeltypen haben
 
             if self.interaction_matrix.shape != expected_shape:
-                raise ValueError(
-                    f"interaction_matrix must have shape {expected_shape}"
-                )
+                raise ValueError(f"interaction_matrix must have shape {expected_shape}")
                 # sonst kommt Fehlermeldung, wenn die Matrix nicht die richtige Größe hat

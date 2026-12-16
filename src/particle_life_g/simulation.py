@@ -1,7 +1,9 @@
 ## ISSUE 09
 
+
+from types import SimpleNamespace
+
 import numpy as np
-from types import SimpleNamespaceu
 from config import SimulationConfig
 from interaction import InteractionMatrix, random_interaction_matrix
 from physics import distance_pairs
@@ -21,8 +23,7 @@ class Simulation:
         if config.interaction_matrix is not None:
             self.matrix = InteractionMatrix(config.interaction_matrix)
         else:
-            self.matrix = random_interaction_matrix(
-                config.n_types, seed=config.seed)
+            self.matrix = random_interaction_matrix(config.n_types, seed=config.seed)
 
         # Zufällige Startpositionen der Partikel erzeugen
         x = self.rng.uniform(0, config.world_size, size=config.n_particles)
@@ -33,8 +34,7 @@ class Simulation:
         vy = np.zeros(config.n_particles)
 
         # Jedem Partikel einen zufälligen Typ zuweisen
-        types = self.rng.integers(
-            0, config.n_types, size=config.n_particles)
+        types = self.rng.integers(0, config.n_types, size=config.n_particles)
 
         # Alle Partikeldaten gemeinsam speichern
         self.particles = SimpleNamespace(
@@ -42,11 +42,8 @@ class Simulation:
             y=y,
             vx=vx,
             vy=vy,
-            types=types,)
-
-
-
-#### ISSUE 10
+            types=types,
+        )
 
     def step(self) -> None:
         """Führt einen Simulationsschritt aus"""
@@ -65,18 +62,17 @@ class Simulation:
         # Wechselwirkungswerte für alle Partikelpaare bestimmen
         interactions = self.matrix.pair_values(types)
 
-        #Nur Partikel innerhalb der maximalen Reichweite berücksichtigen
+        # Nur Partikel innerhalb der maximalen Reichweite berücksichtigen
         active = dist < self.config.r_max
-        #prüfen ob zwei Partikel nah genug beieinander sind
+        # prüfen ob zwei Partikel nah genug beieinander sind
         # um sich gegenseitig zu beeinflussen
         # Wenn der Abstand kleiner als r_max ist: True
 
         # Die Kraft nimmt mit zunehmendem Abstand ab
-        strength = np.zeros_like(dist)      # zuerst mit Null Matrix
-        strength[active] = (
-            interactions[active] * (1 - dist[active] / self.config.r_max))
+        strength = np.zeros_like(dist)  # zuerst mit Null Matrix
+        strength[active] = interactions[active] * (1 - dist[active] / self.config.r_max)
 
-        #interactions[active]: ursprüngliche Stärke aus der Interaktionsmatrix
+        # interactions[active]: ursprüngliche Stärke aus der Interaktionsmatrix
         # dist[active]: Abstände der Partikelpaare
         # self.config.r_max:  maximale Reichweite
         # 1 - dist / r_max: Faktor, der die Wechselwirkung abschwächt
@@ -84,16 +80,16 @@ class Simulation:
         # Kräfte force in x- y-Richtung berechnen & aufsummieren
         force_x = np.sum(strength * dx / np.maximum(dist, 1e-10), axis=1)
         force_y = np.sum(strength * dy / np.maximum(dist, 1e-10), axis=1)
-        # strength * dx / dist: Berechnet den horizontalen 
+        # strength * dx / dist: Berechnet den horizontalen
         # Kraftanteil zwischen zwei Partikeln
         # teilen Richtungswerte durch die Länge des Vektors & erhalten Einheitsvektor
-        # np.sum(..., axis=1): Addiert alle horizontalen/vertikal Kräfte, 
+        # np.sum(..., axis=1): Addiert alle horizontalen/vertikal Kräfte,
         # die auf dasselbe Partikel wirken
-        # np-maximum(dist, 1e-10) verhindert Division durch Null 
-                #   also dass der Abstand nie kleiner als 1e-10 ist.
+        # np-maximum(dist, 1e-10) verhindert Division durch Null
+        # also dass der Abstand nie kleiner als 1e-10 ist.
 
         # Kräfte auf die Geschwindigkeiten übertragen
-        vx += force_x * self.config.dt      
+        vx += force_x * self.config.dt
         vy += force_y * self.config.dt
 
         # Reibung reduziert die Geschwindigkeit
@@ -102,23 +98,20 @@ class Simulation:
         vy *= 1 - self.config.friction
 
         # Zufällige Bewegung hinzufügen, falls Noise aktiviert ist
-        if self.config.noise > 0:       
-            vx += self.rng.normal(
-                0, self.config.noise, size=len  (vx)) 
-                            # 0	Mittelwert der Zufallsverteilung
-                            #self.config.noise	Standardabweichung
-                            #size=len(vx) So viele Zufallswerte wie Partikel vorhanden sind
+        if self.config.noise > 0:
+            vx += self.rng.normal(0, self.config.noise, size=len(vx))
+            # 0	Mittelwert der Zufallsverteilung
+            # self.config.noise	Standardabweichung
+            # size=len(vx) So viele Zufallswerte wie Partikel vorhanden sind
 
-            vy += self.rng.normal(
-                0, self.config.noise, size=len(vy))
-            #Wenn noise = 0 ist, wird der gesamte Block übersprungen
-
+            vy += self.rng.normal(0, self.config.noise, size=len(vy))
+            # Wenn noise = 0 ist, wird der gesamte Block übersprungen
 
         # Positionen anhand der neuen Geschwindigkeiten aktualisieren
         x += vx * self.config.dt
         y += vy * self.config.dt
 
-        # Partikel bleiben innerhalb der Welt 
+        # Partikel bleiben innerhalb der Welt
         # und wechseln am Rand auf die andere Seite, kommen wieder
         x %= self.config.world_size
         y %= self.config.world_size
