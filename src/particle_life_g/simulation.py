@@ -1,10 +1,10 @@
-from types import SimpleNamespace
-
 import numpy as np
 
+from particle_life_g.boundary import wrap_positions
 from particle_life_g.config import SimulationConfig
 from particle_life_g.interaction import InteractionMatrix, random_interaction_matrix
-from particle_life_g.physics import distance_pairs
+from particle_life_g.particles import Particles
+from particle_life_g.physics import compute_forces
 
 
 class Simulation:
@@ -23,25 +23,9 @@ class Simulation:
         else:
             self.matrix = random_interaction_matrix(config.n_types, seed=config.seed)
 
-        # Zufällige Startpositionen der Partikel erzeugen
-        x = self.rng.uniform(0, config.world_size, size=config.n_particles)
-        y = self.rng.uniform(0, config.world_size, size=config.n_particles)
-
-        # Anfangsgeschwindigkeiten auf 0 setzen
-        vx = np.zeros(config.n_particles)
-        vy = np.zeros(config.n_particles)
-
-        # Jedem Partikel einen zufälligen Typ zuweisen
-        types = self.rng.integers(0, config.n_types, size=config.n_particles)
-
-        # Alle Partikeldaten gemeinsam speichern
-        self.particles = SimpleNamespace(
-            x=x,
-            y=y,
-            vx=vx,
-            vy=vy,
-            types=types,
-        )
+        # Partikel erzeugen und zufällig verteilen
+        self.particles = Particles()
+        self.particles.init_state(config.n_particles, config.n_types, config.world_size, self.rng)
 
     def step(self) -> None:
         """Führt einen Simulationsschritt aus"""
@@ -53,38 +37,20 @@ class Simulation:
         vy = self.particles.vy
         types = self.particles.types
 
-        # Abstände und Richtungen zwischen allen Partikelpaaren berechnen
-        dx, dy, dist = distance_pairs(x, y, self.config.world_size)
-        # dist enthält die Abstände zwischen allen Partikeln
+        # Gesamtkraft auf jedes Partikel berechnen
+        force_x, force_y = compute_forces(
+            x,
+            y,
+            types,
+            self.matrix,
+            self.config.r_max,
+            self.config.r_min,
+            self.config.world_size,
+        )
 
-        # Wechselwirkungswerte für alle Partikelpaare bestimmen
-        interactions = self.matrix.pair_values(types)
-
-        # Nur Partikel innerhalb der maximalen Reichweite berücksichtigen
-        active = dist < self.config.r_max
-        # prüfen ob zwei Partikel nah genug beieinander sind
-        # um sich gegenseitig zu beeinflussen
-        # Wenn der Abstand kleiner als r_max ist: True
-
-        # Die Kraft nimmt mit zunehmendem Abstand ab
-        strength = np.zeros_like(dist)  # zuerst mit Null Matrix
-        strength[active] = interactions[active] * (1 - dist[active] / self.config.r_max)
-
-        # interactions[active]: ursprüngliche Stärke aus der Interaktionsmatrix
-        # dist[active]: Abstände der Partikelpaare
-        # self.config.r_max:  maximale Reichweite
-        # 1 - dist / r_max: Faktor, der die Wechselwirkung abschwächt
-
-        # Kräfte force in x- y-Richtung berechnen & aufsummieren
-        force_x = np.sum(strength * dx / np.maximum(dist, 1e-10), axis=1)
-        force_y = np.sum(strength * dy / np.maximum(dist, 1e-10), axis=1)
-        # strength * dx / dist: Berechnet den horizontalen
-        # Kraftanteil zwischen zwei Partikeln
-        # teilen Richtungswerte durch die Länge des Vektors & erhalten Einheitsvektor
-        # np.sum(..., axis=1): Addiert alle horizontalen/vertikal Kräfte,
-        # die auf dasselbe Partikel wirken
-        # np-maximum(dist, 1e-10) verhindert Division durch Null
-        # also dass der Abstand nie kleiner als 1e-10 ist.
+        # Interaktionsstärke: alle Kräfte gleich stark skalieren
+        force_x *= self.config.force_scale
+        force_y *= self.config.force_scale
 
         # Kräfte auf die Geschwindigkeiten übertragen
         vx += force_x * self.config.dt
@@ -111,5 +77,5 @@ class Simulation:
 
         # Partikel bleiben innerhalb der Welt
         # und wechseln am Rand auf die andere Seite, kommen wieder
-        x %= self.config.world_size
-        y %= self.config.world_size
+        self.particles.x = wrap_positions(x, self.config.world_size)
+        self.particles.y = wrap_positions(y, self.config.world_size)

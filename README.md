@@ -69,6 +69,7 @@ uv sync
 Die Anwendung starten:
 
 ```bash
+uv run python -m particle_life_g.run_no_vis # vorläufig
 uv run python -m particle_life.main
 ```
 
