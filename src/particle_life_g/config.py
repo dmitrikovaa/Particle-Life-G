@@ -23,6 +23,9 @@ class SimulationConfig:
     r_max: float = 50.0  # maximale Interaktionsreichweite,
     # also max Entfernung, bis zu der Partikel
     # miteinander interagieren
+    r_min: float = 15.0  # Wohlfühlabstand: hier ist die Kraft 0,
+    # darunter stoßen sich alle Partikel ab
+    force_scale: float = 100.0  # Interaktionsstärke: Faktor für alle Kräfte
     friction: float = 0.1  # Dämpfung der Geschwindigkeit
     dt: float = 0.01  # Größe des Zeitschritts für die Berechnung
     noise: float = 0.0  # zufällige Bewegung (stärke)
@@ -46,6 +49,14 @@ class SimulationConfig:
         if self.r_max <= 0:
             raise ValueError("r_max must be greater than 0")
             # Die Interaktionsreichweite muss positiv sein
+            
+        if not 0 < self.r_min < self.r_max:
+            raise ValueError("r_min must be between 0 and r_max")
+            # Wohlfühlabstand muss kleiner als die Reichweite sein
+
+        if self.force_scale <= 0:
+            raise ValueError("force_scale must be greater than 0")
+            # Die Interaktionsstärke muss positiv sein
 
         if self.world_size <= 0:
             raise ValueError("world_size must be greater than 0")
