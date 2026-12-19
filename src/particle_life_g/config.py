@@ -49,7 +49,7 @@ class SimulationConfig:
         if self.r_max <= 0:
             raise ValueError("r_max must be greater than 0")
             # Die Interaktionsreichweite muss positiv sein
-            
+
         if not 0 < self.r_min < self.r_max:
             raise ValueError("r_min must be between 0 and r_max")
             # Wohlfühlabstand muss kleiner als die Reichweite sein
