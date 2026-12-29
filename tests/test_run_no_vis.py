@@ -12,7 +12,7 @@ def test_run_no_vis_runs():
 # nach den schritten sind alle partikel noch in der welt (0 bis 1000)
 def test_particles_stay_in_world():
     simulation = run_no_vis(30, 10, 1)
-    x = simulation.particles.x # holt die x positionen der partikeln
+    x = simulation.particles.x  # holt die x positionen der partikeln
     assert np.all(x >= 0)
     assert np.all(x < 1000)
 
